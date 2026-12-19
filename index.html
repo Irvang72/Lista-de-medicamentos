@@ -39,9 +39,63 @@
             padding: 20px; min-height: 100vh; position: relative; z-index: 1;
         }
 
+        /* MENÚ PRINCIPAL */
+        #menu-principal {
+            width: 100%; max-width: 500px;
+            display: flex; flex-direction: column; justify-content: center;
+            gap: 16px; margin-top: 18vh;
+        }
+        .menu-titulo {
+            text-align: center; margin-bottom: 10px;
+        }
+        .menu-titulo h1 {
+            margin: 0; font-size: 26px; letter-spacing: 0.5px;
+        }
+        .menu-titulo p {
+            margin: 6px 0 0; opacity: 0.7; font-size: 14px;
+        }
+        .btn-menu {
+            display: block; width: 100%; box-sizing: border-box;
+            text-align: center; text-decoration: none;
+            padding: 22px 18px; border-radius: 18px;
+            background: var(--card); border: 1px solid var(--border);
+            color: white; font-size: 18px; font-weight: bold;
+            cursor: pointer; transition: 0.25s ease;
+            backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+        }
+        .btn-menu:hover {
+            transform: translateY(-4px);
+            background: rgba(255, 255, 255, 0.14);
+        }
+        .btn-menu.accent {
+            background: rgba(0, 123, 255, 0.25);
+            border-color: rgba(0, 123, 255, 0.55);
+            box-shadow: 0 10px 25px rgba(0, 123, 255, 0.2);
+        }
+        .btn-menu small {
+            display: block; font-size: 12px; font-weight: normal;
+            opacity: 0.75; margin-top: 6px;
+        }
+
+        /* VISTA DEL CATÁLOGO */
+        #vista-catalogo {
+            display: none; width: 100%; max-width: 500px;
+        }
+
         .header-sticky {
             position: sticky; top: 0; width: 100%; max-width: 500px;
             padding: 10px 0; z-index: 100;
+            display: flex; gap: 8px; align-items: center;
+        }
+
+        .btn-volver {
+            padding: 14px 16px; border-radius: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--border);
+            color: white; font-weight: bold; font-size: 15px;
+            cursor: pointer; backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            white-space: nowrap;
         }
 
         #buscador {
@@ -101,12 +155,12 @@
 
         .modal-img { 
             width: 100%; 
-            max-height: 220px; /* Altura máxima */
-            object-fit: contain; /* <--- ESTA ES LA CLAVE PARA QUE SE AJUSTE SOLA */
+            max-height: 220px;
+            object-fit: contain;
             background: transparent; 
             filter: drop-shadow(0 10px 15px rgba(0,0,0,0.5));
-            display: block; /* Asegura que se comporte bien */
-            margin: 0 auto; /* Centrada */
+            display: block;
+            margin: 0 auto;
         }
 
         /* ETIQUETAS DEL MODAL */
@@ -141,12 +195,36 @@
     </div>
 
     <div class="main-content">
-        <div class="header-sticky">
-            <input type="text" id="buscador" placeholder="🔎 Buscar por nombre o sustancia..." onkeyup="filtrar()">
+
+        <!-- MENÚ PRINCIPAL -->
+        <div id="menu-principal">
+            <div class="menu-titulo">
+                <h1>Farmacia — Panel Principal</h1>
+                <p>Selecciona a dónde quieres entrar</p>
+            </div>
+
+            <button class="btn-menu" onclick="abrirCatalogo()">
+                📖 Lista de Medicamentos
+                <small>Buscar por nombre, sustancia, laboratorio o ver ficha</small>
+            </button>
+
+            <a class="btn-menu accent" href="./caducidades.html">
+                ⏳ Control de Caducidades
+                <small>Escanear lotes, verificar por zona, doble firma y bitácora</small>
+            </a>
         </div>
-        <div id="lista-meds">
-            <p style="text-align: center; opacity: 0.6;">Conectando con el excel pedorro...</p>
+
+        <!-- VISTA DEL CATÁLOGO ORIGINAL -->
+        <div id="vista-catalogo">
+            <div class="header-sticky">
+                <button class="btn-volver" onclick="volverAlMenu()">← Menú</button>
+                <input type="text" id="buscador" placeholder="🔎 Buscar por nombre o sustancia..." onkeyup="filtrar()">
+            </div>
+            <div id="lista-meds">
+                <p style="text-align: center; opacity: 0.6;">Conectando con el excel pedorro...</p>
+            </div>
         </div>
+
     </div>
 
     <div class="modal-overlay" id="modal" onclick="cerrarModal(event)">
@@ -177,6 +255,16 @@
     <script>
         const URL_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRt6zIpSJpUR8TzkoTNlXz87b68s-dTgxEl7AZykJVd_KKYyCb9zKmi5gHV_6S7MZa8Akr_TPeWVllV/pub?output=csv"; 
         let medicamentos = [];
+
+        function abrirCatalogo() {
+            document.getElementById('menu-principal').style.display = 'none';
+            document.getElementById('vista-catalogo').style.display = 'block';
+        }
+
+        function volverAlMenu() {
+            document.getElementById('vista-catalogo').style.display = 'none';
+            document.getElementById('menu-principal').style.display = 'flex';
+        }
 
         async function cargarInventario() {
             try {
@@ -240,17 +328,13 @@
             const esPatente = med.patente.toLowerCase().includes("patente");
             const colorModal = esPatente ? 'var(--color-patente)' : 'var(--color-generico)';
 
-            // Llenar datos básicos
             document.getElementById('m-nombre').innerText = med.nombre;
             document.getElementById('m-sust').innerText = med.sustancia;
             document.getElementById('m-lab').innerText = med.laboratorio;
             document.getElementById('m-ean').innerText = med.codigo;
             document.getElementById('m-venta').innerText = med.receta;
-            
-            // LA FRASE ARMADA: Empaque + Cantidad + Unidad
             document.getElementById('m-presentacion').innerText = `${med.empaque} con ${med.cantidad} ${med.unidad}`;
 
-            // Configurar Etiquetas
             const tipoEl = document.getElementById('m-tipo');
             tipoEl.innerText = med.patente;
             tipoEl.style.color = colorModal;
@@ -258,7 +342,6 @@
             const grupoEl = document.getElementById('m-grupo');
             grupoEl.innerText = med.grupo;
 
-            // Imagen con transparencia
             document.getElementById('m-img').src = med.img;
 
             document.getElementById('modal').classList.add('active');
